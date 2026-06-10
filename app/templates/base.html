@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AI Innovation Council{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">&#8652;</span>
+        <span class="brand-name">AI Innovation Council</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/" class="{% if active=='home' %}active{% endif %}">Home</a>
+        <a href="/agenda" class="&#128197; {% if active=='agenda' %}active{% endif %}">&#128197; Agenda Board</a>
+        <a href="/experts" class="{% if active=='experts' %}active{% endif %}">&#128101; Expert Directory</a>
+      </nav>
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">&#9728;</button>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    }
+    if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

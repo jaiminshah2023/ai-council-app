@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}AI Innovation Council — Expert Directory{% endblock %}
+{% block content %}
+
+<section class="experts-wrap">
+  <div class="experts-head">
+    <div>
+      <h1>&#128101; Expert Directory</h1>
+      <p class="muted">Find AI experts across the organization</p>
+    </div>
+    <button class="btn btn-dark" onclick="document.getElementById('addExpertModal').style.display='flex'">
+      &#128100; Add Expert
+    </button>
+  </div>
+
+  <!-- Featured -->
+  <h2 class="featured-h">&#11088; Featured Experts</h2>
+  <div class="featured-grid">
+    {% for e in featured %}
+    <div class="expert-card featured">
+      <div class="avatar-lg">{{ e.initials }}</div>
+      <div class="ex-name">{{ e.name }}</div>
+      <div class="ex-title">{{ e.title }}</div>
+      <div class="ex-tags">
+        {% for t in e.expertise_list %}<span class="tag">{{ t }}</span>{% endfor %}
+      </div>
+      <span class="badge badge-{{ e.availability|lower }}">{{ e.availability }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Alphabet filter -->
+  <div class="alpha">
+    <span class="alpha-item active" data-letter="All">All</span>
+    {% for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
+    <span class="alpha-item" data-letter="{{ c }}">{{ c }}</span>
+    {% endfor %}
+  </div>
+
+  <!-- Full directory -->
+  <div class="dir-layout">
+    <aside class="dir-filters">
+      <div class="filt-block">
+        <label>Search</label>
+        <input class="search" type="text" placeholder="Search by name..." id="expertSearch" />
+      </div>
+      <div class="filt-block">
+        <div class="filt-h">&#9881; Filters</div>
+        <label>Organization</label>
+        <select id="orgFilter">
+          <option>All</option><option>Internal</option><option>External</option>
+        </select>
+        <label>Availability</label>
+        <select id="availFilter">
+          <option>All</option><option>Available</option><option>Limited</option><option>Unavailable</option>
+        </select>
+      </div>
+      <div class="filt-block">
+        <label>Expertise</label>
+        <div class="expertise-tags" id="expertiseTags">
+          {% set all_tags = [] %}
+          {% for e in experts %}{% for t in e.expertise_list %}{% if t not in all_tags %}
+          <span class="tag tag-filter" data-tag="{{ t }}">{{ t }}</span>
+          {% endif %}{% endfor %}{% endfor %}
+        </div>
+      </div>
+    </aside>
+
+    <div class="dir-grid" id="expertGrid">
+      {% for e in experts %}
+      <div class="expert-row"
+           data-name="{{ e.name|lower }}"
+           data-org="{{ e.org_type }}"
+           data-avail="{{ e.availability }}"
+           data-expertise="{{ e.expertise|lower }}">
+        <div class="avatar-lg">{{ e.initials }}</div>
+        <div class="row-body">
+          <div class="row-top">
+            <span class="ex-name">{{ e.name }}</span>
+            <span class="badge badge-{{ e.availability|lower }}">{{ e.availability }}</span>
+          </div>
+          <div class="ex-title">{{ e.title }}</div>
+          <div class="row-meta">
+            <span class="org-pill org-{{ e.org_type|lower }}">&#128274; {{ e.org_type }}</span>
+            {% if e.location %}<span class="loc">&#128205; {{ e.location }}</span>{% endif %}
+          </div>
+          <div class="ex-tags">
+            {% for t in e.expertise_list %}<span class="tag">{{ t }}</span>{% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Add Expert Modal -->
+<div id="addExpertModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>&#128100; Add New Expert</h3>
+      <button onclick="document.getElementById('addExpertModal').style.display='none'" class="modal-close">&times;</button>
+    </div>
+    <form class="modal-body" id="addExpertForm">
+      <div class="form-row">
+        <label>Full Name *</label>
+        <input type="text" name="name" placeholder="Dr. Jane Smith" required />
+      </div>
+      <div class="form-row">
+        <label>Title *</label>
+        <input type="text" name="title" placeholder="Senior Data Scientist" required />
+      </div>
+      <div class="form-row">
+        <label>Initials (2-3 chars for avatar) *</label>
+        <input type="text" name="initials" placeholder="JS" maxlength="3" required />
+      </div>
+      <div class="form-row two-col">
+        <div>
+          <label>Organization Type</label>
+          <select name="org_type"><option>Internal</option><option>External</option></select>
+        </div>
+        <div>
+          <label>Availability</label>
+          <select name="availability"><option>Available</option><option>Limited</option><option>Unavailable</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Location</label>
+        <input type="text" name="location" placeholder="Boston, MA" />
+      </div>
+      <div class="form-row">
+        <label>Expertise (comma-separated)</label>
+        <input type="text" name="expertise" placeholder="Machine Learning, Drug Discovery" />
+      </div>
+    </form>
+    <div class="modal-foot">
+      <button class="btn btn-dark" onclick="submitExpert()">&#10003; Add Expert</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('addExpertModal').style.display='none'">Cancel</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/experts.js"></script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}AI Innovation Council — Agenda Board{% endblock %}
+{% block content %}
+
+<section class="board-wrap">
+  <div class="board-head">
+    <div>
+      <h1>Agenda Board</h1>
+      <p class="muted">Organize and prioritize meeting topics for the AI Innovation Council</p>
+    </div>
+    <div class="board-actions">
+      <button class="btn btn-ghost" onclick="showVotingView()">&#128202; Agenda Voting</button>
+      <button class="btn btn-ghost" onclick="exportSummary()">&#9993; Export Meeting Summary</button>
+    </div>
+  </div>
+
+  <div class="board-toolbar">
+    <input class="search" type="text" placeholder="&#128269; Search topics..." id="topicSearch" />
+    <div class="filters">
+      <select id="companyFilter" class="filter-select">
+        <option value="">&#127970; All companies</option>
+        {% set companies = [] %}
+        {% for col in order %}{% for item in columns[col] %}{% if item.company and item.company not in companies %}
+        <option>{{ item.company }}</option>
+        {% endif %}{% endfor %}{% endfor %}
+      </select>
+      <select id="ownerFilter" class="filter-select">
+        <option value="">&#128100; Any owner</option>
+        {% set owners = [] %}
+        {% for col in order %}{% for item in columns[col] %}{% if item.owner_initials and item.owner_initials not in owners %}
+        <option>{{ item.owner_initials }}</option>
+        {% endif %}{% endfor %}{% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="board">
+    {% for col in order %}
+    <div class="column" data-status="{{ col }}">
+      <div class="col-head">
+        <span class="dot" style="background: {{ dot[col] }}"></span>
+        <span class="col-name">{{ col }}</span>
+        <span class="col-count" id="count-{{ col }}">{{ columns[col]|length }}</span>
+        {% if col == 'Backlog' %}<span class="col-add" title="Add topic">+</span>{% endif %}
+      </div>
+      <div class="col-body">
+        {% for item in columns[col] %}
+        <div class="card" data-id="{{ item.id }}" data-company="{{ item.company }}" data-owner="{{ item.owner_initials }}">
+          <div class="card-title">{{ item.title }}</div>
+          {% if item.company %}
+          <div class="card-company">&#127970; {{ item.company }}</div>
+          {% endif %}
+          <div class="card-meta">
+            {% if item.owner_initials %}
+            <span class="avatar-sm" title="Owner: {{ item.owner_initials }}">{{ item.owner_initials }}</span>
+            {% endif %}
+            <span class="meta-spacer"></span>
+            <span class="meta-stat">&#128172; {{ item.comments }}</span>
+            <span class="meta-stat vote" data-id="{{ item.id }}" title="Vote for this topic">
+              &#128077; <b class="vcount">{{ item.votes }}</b>
+            </span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Export modal -->
+<div id="exportModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>&#9993; Meeting Summary Export</h3>
+      <button onclick="document.getElementById('exportModal').style.display='none'" class="modal-close">&times;</button>
+    </div>
+    <div class="modal-body" id="summaryContent"></div>
+    <div class="modal-foot">
+      <button class="btn btn-dark" onclick="copyToClipboard()">&#128203; Copy to Clipboard</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('exportModal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/board.js"></script>
+{% endblock %}
